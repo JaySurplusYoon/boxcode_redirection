@@ -64,7 +64,8 @@
         });
         tag('js', new Date());
         tag('config', id, {
-          page_location: location.origin + location.pathname,
+          page_location: 'https://boxcode.co.kr/',
+          page_title: '박스코드 이전 안내', content_group: 'migration', page_group: 'migration',
           page_referrer: document.referrer ? new URL(document.referrer).origin : '',
           allow_google_signals: false, allow_ad_personalization_signals: false
         });
@@ -72,7 +73,12 @@
         script.async = true;
         script.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
         document.head.appendChild(script);
-        measure = function (method) { tag('event', 'redirect_to_goodon', {method: method}); };
+        measure = function (method) {
+          tag('event', 'redirect_to_goodon', {
+            send_to: id, method: method, page_group: 'migration',
+            action_id: method === 'link' ? 'open_goodon' : 'automatic_redirect'
+          });
+        };
       }
       go.addEventListener('click', function () { measure('link'); });
       var timer = setInterval(function () {
