@@ -50,11 +50,35 @@
   </main>
   <script>
     (function () {
-      var left = 8, target = document.getElementById('go').href;
+      var go = document.getElementById('go');
+      var left = 8, target = go.href;
+      var measure = function () {};
+      if (['boxcode.co.kr', 'www.boxcode.co.kr'].includes(location.hostname) &&
+          !navigator.globalPrivacyControl && navigator.doNotTrack !== '1') {
+        var id = 'G-DJ7MRZSMXG';
+        window.dataLayer = window.dataLayer || [];
+        function tag() { window.dataLayer.push(arguments); }
+        tag('consent', 'default', {
+          analytics_storage: 'denied', ad_storage: 'denied',
+          ad_user_data: 'denied', ad_personalization: 'denied'
+        });
+        tag('js', new Date());
+        tag('config', id, {
+          page_location: location.origin + location.pathname,
+          page_referrer: document.referrer ? new URL(document.referrer).origin : '',
+          allow_google_signals: false, allow_ad_personalization_signals: false
+        });
+        var script = document.createElement('script');
+        script.async = true;
+        script.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
+        document.head.appendChild(script);
+        measure = function (method) { tag('event', 'redirect_to_goodon', {method: method}); };
+      }
+      go.addEventListener('click', function () { measure('link'); });
       var timer = setInterval(function () {
         left -= 1;
         document.getElementById('sec').textContent = left;
-        if (left <= 0) { clearInterval(timer); location.href = target; }
+        if (left <= 0) { clearInterval(timer); measure('automatic'); location.href = target; }
       }, 1000);
       document.getElementById('stay').onclick = function () {
         clearInterval(timer);
