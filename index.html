@@ -46,20 +46,29 @@
     </ul>
     <a class="cta" id="go" href="https://goodon.kr/?utm_source=boxcode.co.kr&amp;utm_medium=redirect">착한AI 바로가기 →</a>
     <p class="count" id="count"><span id="sec">8</span>초 후 착한AI로 이동합니다.<button type="button" id="stay">머무르기</button></p>
-    <footer>boxcode.co.kr · 착한AI goodon.kr</footer>
+    <footer>boxcode.co.kr · 착한AI goodon.kr · <button type="button" id="box-ga-choice">Google 분석 설정</button></footer>
   </main>
+  <script src="owned-web.js"></script>
   <script>
     (function () {
       var go = document.getElementById('go');
       var left = 8, target = go.href;
       var measure = function () {};
+      var googleAllowed = false;
+      try { googleAllowed = localStorage.getItem('web_measurement_choice') === 'yes'; } catch (err) {}
+      var choice = document.getElementById('box-ga-choice');
+      choice.textContent = googleAllowed ? 'Google 분석 끄기' : 'Google 분석 허용';
+      choice.onclick = function () {
+        try { localStorage.setItem('web_measurement_choice',googleAllowed ? 'no' : 'yes'); } catch (err) { return; }
+        location.reload();
+      };
       if (['boxcode.co.kr', 'www.boxcode.co.kr'].includes(location.hostname) &&
-          !navigator.globalPrivacyControl && navigator.doNotTrack !== '1') {
+          googleAllowed && !navigator.globalPrivacyControl && navigator.doNotTrack !== '1') {
         var id = 'G-DJ7MRZSMXG';
         window.dataLayer = window.dataLayer || [];
         function tag() { window.dataLayer.push(arguments); }
         tag('consent', 'default', {
-          analytics_storage: 'denied', ad_storage: 'denied',
+          analytics_storage: 'granted', ad_storage: 'denied',
           ad_user_data: 'denied', ad_personalization: 'denied'
         });
         tag('js', new Date());
@@ -84,7 +93,7 @@
       var timer = setInterval(function () {
         left -= 1;
         document.getElementById('sec').textContent = left;
-        if (left <= 0) { clearInterval(timer); measure('automatic'); location.href = target; }
+        if (left <= 0) { clearInterval(timer); window.dispatchEvent(new Event('boxcode-automatic')); measure('automatic'); location.href = target; }
       }, 1000);
       document.getElementById('stay').onclick = function () {
         clearInterval(timer);
